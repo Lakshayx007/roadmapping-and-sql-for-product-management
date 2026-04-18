@@ -1,0 +1,21 @@
+# Facilitator / internal docs (not for public repo)
+Evidence-Based_Roadmaps.pdf
+PM_Facilitator_Guide_Final.pdf
+*.pdf
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+
+# Node (in case tooling is added later)
+node_modules/

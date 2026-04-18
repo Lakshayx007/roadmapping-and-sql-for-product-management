@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SQL for Product Management | Policybazaar Case Study</title>
+    <meta name="description" content="A single-page SQL learning workspace for MBA students using a Policybazaar insurance funnel case study.">
+    <link rel="stylesheet" href="style.css">
+  </head>
+
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#case-brief" aria-label="SQL PM Lab home">
+        <span class="brand-mark">SQL</span>
+        <span>PM Lab</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#case-brief">Case Brief</a>
+        <a href="#database-explorer">Database</a>
+        <a href="#sql-lab">SQL Lab</a>
+        <a href="#framework-connector">RICE</a>
+      </nav>
+
+      <div class="progress-pill" aria-label="Progress">
+        <span>0 queries complete</span>
+        <progress value="0" max="1">0 queries complete</progress>
+      </div>
+    </header>
+
+    <main>
+      <section id="case-brief" class="section case-layout" aria-labelledby="case-brief-title">
+        <div class="brief-copy">
+          <p class="eyebrow">Policybazaar case simulation</p>
+          <h1 id="case-brief-title">Diagnose conversion leaks with SQL.</h1>
+          <p class="lead">
+            You are the PM for an insurance marketplace. Use session, user, plan, and purchase data to decide where the product roadmap should focus next.
+          </p>
+
+          <div class="brief-panel">
+            <h2>Scenario</h2>
+            <p>
+              March 2024 traffic looks healthy, but purchase completion is weak. The team suspects mobile friction, category-level differences, and repeat-visitor behavior are hiding the real opportunity.
+            </p>
+          </div>
+
+          <div class="brief-stats" aria-label="Case facts">
+            <div>
+              <span class="stat-value">80</span>
+              <span class="stat-label">sessions</span>
+            </div>
+            <div>
+              <span class="stat-value">40</span>
+              <span class="stat-label">users</span>
+            </div>
+            <div>
+              <span class="stat-value">15</span>
+              <span class="stat-label">plans</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="funnel-card" aria-labelledby="funnel-table-title">
+          <div class="table-heading">
+            <p class="eyebrow">Current funnel</p>
+            <h2 id="funnel-table-title">March 2024 snapshot</h2>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Stage</th>
+                  <th scope="col">Sessions</th>
+                  <th scope="col">PM readout</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Visit</th>
+                  <td>~80</td>
+                  <td>Full top-of-funnel base</td>
+                </tr>
+                <tr>
+                  <th scope="row">Compare</th>
+                  <td>~48</td>
+                  <td>Plan discovery remains strong</td>
+                </tr>
+                <tr>
+                  <th scope="row">Select</th>
+                  <td>~14</td>
+                  <td>Main consideration leak</td>
+                </tr>
+                <tr>
+                  <th scope="row">Purchase</th>
+                  <td>~5</td>
+                  <td>Low final conversion</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </aside>
+      </section>
+
+      <section id="database-explorer" class="section" aria-labelledby="database-explorer-title">
+        <div class="section-header">
+          <p class="eyebrow">Database Explorer</p>
+          <h2 id="database-explorer-title">Inspect the case tables.</h2>
+          <p>Use the tabs to preview the data model before writing SQL.</p>
+        </div>
+
+        <div class="tabs">
+          <input type="radio" name="table-tabs" id="tab-sessions" checked>
+          <input type="radio" name="table-tabs" id="tab-purchases">
+          <input type="radio" name="table-tabs" id="tab-plans">
+          <input type="radio" name="table-tabs" id="tab-users">
+
+          <div class="tab-list" role="tablist" aria-label="Database tables">
+            <label for="tab-sessions" role="tab">user_sessions</label>
+            <label for="tab-purchases" role="tab">purchases</label>
+            <label for="tab-plans" role="tab">plans</label>
+            <label for="tab-users" role="tab">users</label>
+          </div>
+
+          <article class="tab-panel panel-sessions" aria-labelledby="sessions-title">
+            <h3 id="sessions-title">user_sessions</h3>
+            <p>One row per session, including device, funnel stage, product category, and time on page.</p>
+            <div class="grid-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>session_id</th>
+                    <th>user_id</th>
+                    <th>device_type</th>
+                    <th>funnel_stage</th>
+                    <th>product_category</th>
+                    <th>time_on_page_seconds</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>S001</td><td>U001</td><td>mobile</td><td>purchase</td><td>health</td><td>306</td></tr>
+                  <tr><td>S002</td><td>U020</td><td>mobile</td><td>purchase</td><td>vehicle</td><td>315</td></tr>
+                  <tr><td>S003</td><td>U003</td><td>desktop</td><td>purchase</td><td>health</td><td>388</td></tr>
+                  <tr><td>S015</td><td>U015</td><td>mobile</td><td>compare</td><td>health</td><td>127</td></tr>
+                  <tr><td>S049</td><td>U021</td><td>mobile</td><td>visit</td><td>life</td><td>87</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="tab-panel panel-purchases" aria-labelledby="purchases-title">
+            <h3 id="purchases-title">purchases</h3>
+            <p>Purchase attempts, including completed, failed, abandoned, and pending outcomes.</p>
+            <div class="grid-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>purchase_id</th>
+                    <th>session_id</th>
+                    <th>product_category</th>
+                    <th>purchase_status</th>
+                    <th>payment_method</th>
+                    <th>amount_paid</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>P001</td><td>S001</td><td>health</td><td>completed</td><td>UPI</td><td>16800</td></tr>
+                  <tr><td>P002</td><td>S002</td><td>vehicle</td><td>completed</td><td>credit_card</td><td>10400</td></tr>
+                  <tr><td>P006</td><td>S006</td><td>health</td><td>failed</td><td>wallet</td><td>14200</td></tr>
+                  <tr><td>P010</td><td>S010</td><td>health</td><td>abandoned</td><td>debit_card</td><td>16800</td></tr>
+                  <tr><td>P017</td><td>S044</td><td>vehicle</td><td>pending</td><td>wallet</td><td>11600</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="tab-panel panel-plans" aria-labelledby="plans-title">
+            <h3 id="plans-title">plans</h3>
+            <p>Fifteen insurance plans across health, vehicle, and life categories.</p>
+            <div class="grid-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>plan_id</th>
+                    <th>category</th>
+                    <th>insurer_name</th>
+                    <th>plan_name</th>
+                    <th>annual_premium</th>
+                    <th>claim_ratio</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>HL-001</td><td>health</td><td>CareSecure Health</td><td>Family Health Max</td><td>16800</td><td>96.8</td></tr>
+                  <tr><td>VH-003</td><td>vehicle</td><td>AutoGuard</td><td>Zero Dep Shield</td><td>10400</td><td>95.6</td></tr>
+                  <tr><td>LF-001</td><td>life</td><td>SafeFuture Life</td><td>Term Shield Plus</td><td>9800</td><td>98.6</td></tr>
+                  <tr><td>HL-005</td><td>health</td><td>Trustwell Health</td><td>Restore Family</td><td>19600</td><td>96.2</td></tr>
+                  <tr><td>VH-005</td><td>vehicle</td><td>MotorFirst</td><td>Premium Garage Cover</td><td>11600</td><td>96.1</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="tab-panel panel-users" aria-labelledby="users-title">
+            <h3 id="users-title">users</h3>
+            <p>User attributes used to split first-time and returning visitor behavior.</p>
+            <div class="grid-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>user_id</th>
+                    <th>city</th>
+                    <th>age_group</th>
+                    <th>visit_count</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>U001</td><td>Mumbai</td><td>18-30</td><td>2</td></tr>
+                  <tr><td>U002</td><td>Delhi</td><td>31-45</td><td>3</td></tr>
+                  <tr><td>U003</td><td>Bengaluru</td><td>46-60</td><td>4</td></tr>
+                  <tr><td>U018</td><td>Bengaluru</td><td>46-60</td><td>1</td></tr>
+                  <tr><td>U040</td><td>Jaipur</td><td>18-30</td><td>1</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="sql-lab" class="section" aria-labelledby="sql-lab-title">
+        <div class="section-header">
+          <p class="eyebrow">SQL Lab</p>
+          <h2 id="sql-lab-title">Answer the PM questions.</h2>
+          <p>Challenge 1 is open. The remaining challenges are collapsed for a focused workflow.</p>
+        </div>
+
+        <details class="challenge-card" open>
+          <summary><span>Q1</span><strong>Loading challenge...</strong></summary>
+          <div class="challenge-body">
+            <p class="business-question">Loading business question...</p>
+            <p class="meta">Loading tables and concepts...</p>
+            <div class="editor-shell" aria-label="SQL editor placeholder">
+              <ol class="line-numbers" aria-hidden="true"><li>1</li><li>2</li></ol>
+              <textarea spellcheck="false">-- Loading editor...</textarea>
+            </div>
+            <div class="challenge-actions"><button type="button" class="run-button">Run Query</button></div>
+            <div class="result-panel"></div>
+            <aside class="pm-insight" hidden><h4>PM Insight</h4><p>Loading insight...</p></aside>
+          </div>
+        </details>
+
+        <details class="challenge-card">
+          <summary><span>Q2</span><strong>Loading challenge...</strong></summary>
+          <div class="challenge-body">
+            <p class="business-question">Loading business question...</p>
+            <p class="meta">Loading tables and concepts...</p>
+            <div class="editor-shell" aria-label="SQL editor placeholder">
+              <ol class="line-numbers" aria-hidden="true"><li>1</li><li>2</li></ol>
+              <textarea spellcheck="false">-- Loading editor...</textarea>
+            </div>
+            <div class="challenge-actions"><button type="button" class="run-button">Run Query</button></div>
+            <div class="result-panel"></div>
+            <aside class="pm-insight" hidden><h4>PM Insight</h4><p>Loading insight...</p></aside>
+          </div>
+        </details>
+
+        <details class="challenge-card">
+          <summary><span>Q3</span><strong>Loading challenge...</strong></summary>
+          <div class="challenge-body">
+            <p class="business-question">Loading business question...</p>
+            <p class="meta">Loading tables and concepts...</p>
+            <div class="editor-shell" aria-label="SQL editor placeholder">
+              <ol class="line-numbers" aria-hidden="true"><li>1</li><li>2</li></ol>
+              <textarea spellcheck="false">-- Loading editor...</textarea>
+            </div>
+            <div class="challenge-actions"><button type="button" class="run-button">Run Query</button></div>
+            <div class="result-panel"></div>
+            <aside class="pm-insight" hidden><h4>PM Insight</h4><p>Loading insight...</p></aside>
+          </div>
+        </details>
+
+        <details class="challenge-card">
+          <summary><span>Q4</span><strong>Loading challenge...</strong></summary>
+          <div class="challenge-body">
+            <p class="business-question">Loading business question...</p>
+            <p class="meta">Loading tables and concepts...</p>
+            <div class="editor-shell" aria-label="SQL editor placeholder">
+              <ol class="line-numbers" aria-hidden="true"><li>1</li><li>2</li></ol>
+              <textarea spellcheck="false">-- Loading editor...</textarea>
+            </div>
+            <div class="challenge-actions"><button type="button" class="run-button">Run Query</button></div>
+            <div class="result-panel"></div>
+            <aside class="pm-insight" hidden><h4>PM Insight</h4><p>Loading insight...</p></aside>
+          </div>
+        </details>
+      </section>
+
+      <section id="framework-connector" class="section locked-section" aria-labelledby="framework-title" data-unlocks-after="challenge-1" hidden>
+        <div class="section-header">
+          <p class="eyebrow">Framework Connector</p>
+          <h2 id="framework-title">RICE mapping unlocks after Challenge 1.</h2>
+          <p>This section is present for the next implementation pass. JavaScript will reveal the active RICE workflow after Q1 validates.</p>
+        </div>
+        <div class="rice-grid">
+          <article><h3>Reach</h3><p>Users affected at the leaking stage.</p></article>
+          <article><h3>Impact</h3><p>Expected conversion lift if the leak improves.</p></article>
+          <article><h3>Confidence</h3><p>Strength of evidence from SQL and survey data.</p></article>
+          <article><h3>Effort</h3><p>Team cost to test and ship the intervention.</p></article>
+        </div>
+      </section>
+    </main>
+    <script src="data/challenges.js"></script>
+    <script src="data/policybazaar_db.js"></script>
+    <script src="js/engine.js"></script>
+    <script src="js/validator.js"></script>
+    <script src="js/challenges.js"></script>
+  </body>
+</html>
