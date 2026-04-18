@@ -1,5 +1,7 @@
 # SQL for Product Management — Policybazaar Case Study
 
+**Live demo:** [sqlforpm.netlify.app](https://sqlforpm.netlify.app/)
+
 An interactive single-page learning workspace that teaches **SQL for Product Managers** through a Policybazaar-style insurance marketplace case study. Designed for MBA students and aspiring PMs who want to move from raw data to product decisions.
 
 ## What it does
